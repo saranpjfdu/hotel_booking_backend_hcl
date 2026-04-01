@@ -43,13 +43,23 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
+
+                        // Hotels
                         .requestMatchers(HttpMethod.GET, "/api/hotels/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/hotels/**").hasRole("HOTEL_MANAGER")
                         .requestMatchers(HttpMethod.PUT, "/api/hotels/**").hasRole("HOTEL_MANAGER")
                         .requestMatchers(HttpMethod.DELETE, "/api/hotels/**").hasRole("HOTEL_MANAGER")
-                        .requestMatchers("/api/rooms/**").hasRole("HOTEL_MANAGER")
+
+                        // Rooms
+                        // ✅ FIXED: Put the specific public rule FIRST
                         .requestMatchers(HttpMethod.GET, "/api/rooms/hotel/**").permitAll()
+                        // Then lock down the rest of the room endpoints
+                        .requestMatchers("/api/rooms/**").hasRole("HOTEL_MANAGER")
+
+                        // Bookings
                         .requestMatchers("/api/bookings/**").authenticated()
+
+                        // Everything else
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session
